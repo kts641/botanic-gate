@@ -29,3 +29,5 @@ html{scroll-behavior:smooth}.quick-menu{position:fixed;right:20px;bottom:24px;z-
 .phone-dialog h2{margin:0;font-size:18px;font-weight:700}
 .phone-dialog p{margin:22px 0 26px;font-family:Arial,sans-serif;font-size:26px;font-weight:700;white-space:nowrap}
 .phone-dialog button{border:0;background:#123c32;color:#fff;padding:9px 20px;font-size:14px;font-weight:700}
+
+.site-location{max-width:746px;margin:0 auto 36px;text-align:center}.site-location p{background:#003f3b;color:#fff;padding:18px 12px;margin:0;font-size:clamp(15px,2vw,22px);word-break:keep-all}.map-links{display:flex;gap:20px;margin:18px auto 0;max-width:610px}.map-links a{flex:1;padding:12px;border:1px solid #005348;color:#005348;font-size:16px;font-weight:600}.map-links a:last-child{background:#005348;color:#fff}.map-links a:hover{opacity:.8}.map-image-crop{max-width:746px;aspect-ratio:746/456;overflow:hidden;margin:auto}.map-image-crop img{display:block;width:100%;height:auto}@media(max-width:550px){.map-links{gap:8px}.map-links a{font-size:14px;padding:11px 5px}}
