@@ -42,3 +42,10 @@ body{height:auto;min-height:100%;overflow:visible}
 header.header{position:fixed;top:0;left:0;right:0;z-index:50}
 .subpage .content{padding-top:145px}
 @media(max-width:950px){.subpage .content{padding-top:150px}}
+.home-section{max-width:1320px;margin:0 auto;padding:100px 28px 110px;scroll-margin-top:110px}
+.home-section .page-title{margin-bottom:38px}
+.home-section .page-title h2{font-size:38px;font-weight:600;letter-spacing:-.05em;margin:15px 0}
+.home-register{text-align:center;background:#f3f7f3;max-width:none}
+.home-register p{color:#65776c;margin:0 0 24px}
+.home-action{display:inline-block;padding:14px 28px;background:#154b40;color:#fff;font-weight:700}
+@media(max-width:950px){.home-section{padding:75px 18px 80px;scroll-margin-top:125px}.home-section .page-title h2{font-size:30px}}
