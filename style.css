@@ -49,3 +49,4 @@ header.header{position:fixed;top:0;left:0;right:0;z-index:50}
 .home-register p{color:#65776c;margin:0 0 24px}
 .home-action{display:inline-block;padding:14px 28px;background:#154b40;color:#fff;font-weight:700}
 @media(max-width:950px){.home-section{padding:75px 18px 80px;scroll-margin-top:125px}.home-section .page-title h2{font-size:30px}}
+body.home header.header{position:fixed;top:0;left:0;right:0}
