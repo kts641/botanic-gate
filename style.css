@@ -35,3 +35,10 @@ html{scroll-behavior:smooth}.quick-menu{position:fixed;right:20px;bottom:24px;z-
 @media(min-width:951px){.home .hero{min-height:110svh}}
 html,body{min-height:100%;overflow-y:auto;overflow-x:hidden}
 @media(max-width:950px){.home .hero{min-height:110svh}}
+html{height:auto;overflow-y:scroll}
+body{height:auto;min-height:100%;overflow:visible}
+.subpage{height:auto;min-height:100%;overflow:visible}
+.subpage .content{height:auto;max-height:none;overflow:visible}
+header.header{position:fixed;top:0;left:0;right:0;z-index:50}
+.subpage .content{padding-top:145px}
+@media(max-width:950px){.subpage .content{padding-top:150px}}
