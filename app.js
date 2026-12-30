@@ -1,6 +1,137 @@
-const floorButtons=[...document.querySelectorAll('[data-floor]')],floorImage=document.querySelector('#floor-image'),views=[...document.querySelectorAll('[data-view]')];let current=1,view='01';function updateFloor(){let n=String(current).padStart(2,'0');let src=current<=3?`assets/floar${n}.jpg`:`assets/floar${n}_${view}.jpg`;floorImage.src=src;floorImage.alt=floorButtons[current-1].textContent+' 층별 안내';floorButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.floor)===current)));let tabs=document.querySelector('.view-tabs');tabs.hidden=current<=3;views.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)))}floorButtons.forEach(b=>b.addEventListener('click',()=>{current=Number(b.dataset.floor);view='01';updateFloor()}));views.forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;updateFloor()}));const form=document.querySelector('#contact-form');if(form){form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const button=form.querySelector('.submit'),status=document.querySelector('#form-status');button.disabled=true;status.textContent='상담 요청을 전송하고 있습니다.';let data=Object.fromEntries(new FormData(form));data._subject='마곡 보타닉 게이트 관심고객 상담 신청';data._template='table';try{let r=await fetch('https://formsubmit.co/ajax/kts641@hanmail.net',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data)});let result=await r.json();if(!r.ok||!(result.success===true||result.success==='true'))throw Error();status.textContent='상담 요청이 전송되었습니다. 담당자의 연락을 기다려 주세요.';form.reset()}catch{status.textContent='전송을 확인하지 못했습니다. 010-4870-0646으로 문의해 주세요.'}finally{button.disabled=false}})}const list=document.querySelector('#news-list');if(list){fetch('news.json').then(r=>r.json()).then(items=>{list.innerHTML='';for(const item of items){let a=document.createElement('a');a.className='news-item';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';let publisher=document.createElement('small');publisher.textContent=item.publisher;let title=document.createElement('strong');title.textContent=item.title;let date=document.createElement('small');date.textContent=item.date;a.append(publisher,title,date);list.append(a)}if(!items.length)list.textContent='표시할 보도자료가 없습니다.'}).catch(()=>list.textContent='보도자료를 불러오지 못했습니다.')}
+// All-floors open thumbnail gallery + click-to-zoom / click-to-restore lightbox
+const floorGallery = document.querySelector('.floor-gallery');
+if (floorGallery) {
+  const cards = [...floorGallery.querySelectorAll('.floor-card')];
+  const modeButtons = [...document.querySelectorAll('[data-gallery-mode]')];
+  let galleryMode = '01';
 
-// Show the consultation number on desktop; keep native calling on mobile.
+  const getFloorFile = (floorNum, viewMode, thumb = false) => {
+    const n = String(floorNum).padStart(2, '0');
+    const dir = thumb ? 'assets/thumbs/' : 'assets/';
+    return floorNum <= 3 ? `${dir}floar${n}.jpg` : `${dir}floar${n}_${viewMode}.jpg`;
+  };
+
+  function updateGalleryMode(mode) {
+    galleryMode = mode;
+    modeButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.galleryMode === mode)));
+    cards.forEach(card => {
+      const floorNum = Number(card.dataset.floor);
+      const label = card.dataset.label;
+      const img = card.querySelector('img');
+      if (img) {
+        img.src = getFloorFile(floorNum, mode, true);
+        img.alt = `마곡 보타닉 게이트 ${label} ${floorNum <= 3 || mode === '01' ? '평면도' : 'ISO'}`;
+      }
+    });
+  }
+
+  modeButtons.forEach(btn => btn.addEventListener('click', () => updateGalleryMode(btn.dataset.galleryMode)));
+
+  // Build reusable lightbox overlay
+  const lightbox = document.createElement('div');
+  lightbox.className = 'floor-lightbox';
+  lightbox.hidden = true;
+  lightbox.setAttribute('role', 'dialog');
+  lightbox.setAttribute('aria-modal', 'true');
+  lightbox.setAttribute('aria-label', '층별 평면도 확대 보기');
+  lightbox.innerHTML = `
+    <div class="floor-lightbox-bar">
+      <div><span class="floor-lightbox-title"></span><span class="floor-lightbox-sub">이미지를 클릭하면 원래 크기로 돌아갑니다</span></div>
+      <div class="floor-lightbox-controls">
+        <button type="button" data-lb-view="01" aria-pressed="true">평면도</button>
+        <button type="button" data-lb-view="02" aria-pressed="false">ISO</button>
+        <button type="button" data-lb-close>원래 크기 ✕</button>
+      </div>
+    </div>
+    <img class="floor-lightbox-img" src="" alt="">
+  `;
+  document.body.append(lightbox);
+
+  const lbTitle = lightbox.querySelector('.floor-lightbox-title');
+  const lbImg = lightbox.querySelector('.floor-lightbox-img');
+  const lbViewBtns = [...lightbox.querySelectorAll('[data-lb-view]')];
+  const lbCloseBtn = lightbox.querySelector('[data-lb-close]');
+  const lbBar = lightbox.querySelector('.floor-lightbox-bar');
+  let activeFloor = 1;
+  let activeLabel = 'B4';
+  let activeView = '01';
+
+  function renderLightbox() {
+    const hasIso = activeFloor > 3;
+    const viewCode = hasIso ? activeView : '01';
+    lbTitle.textContent = `${activeLabel} ${viewCode === '01' ? '평면도' : 'ISO'}`;
+    lbImg.src = getFloorFile(activeFloor, viewCode, false);
+    lbImg.alt = `마곡 보타닉 게이트 ${activeLabel} ${viewCode === '01' ? '평면도' : 'ISO'} 확대 이미지`;
+    lbViewBtns.forEach(b => {
+      b.hidden = !hasIso;
+      b.setAttribute('aria-pressed', String(b.dataset.lbView === viewCode));
+    });
+  }
+
+  function openLightbox(floorNum, label) {
+    activeFloor = floorNum;
+    activeLabel = label;
+    activeView = galleryMode;
+    renderLightbox();
+    lightbox.hidden = false;
+    lightbox.scrollTop = 0;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  cards.forEach(card => card.addEventListener('click', () => {
+    openLightbox(Number(card.dataset.floor), card.dataset.label);
+  }));
+
+  // Click anywhere on the enlarged image or dark backdrop to return to original size
+  lightbox.addEventListener('click', closeLightbox);
+  lbBar.addEventListener('click', e => e.stopPropagation());
+  lbCloseBtn.addEventListener('click', closeLightbox);
+  lbViewBtns.forEach(btn => btn.addEventListener('click', () => {
+    activeView = btn.dataset.lbView;
+    renderLightbox();
+  }));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !lightbox.hidden) closeLightbox();
+  });
+}
+
+// Contact form submission (FormSubmit)
+const form = document.querySelector('#contact-form');
+if (form) {
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const button = form.querySelector('.submit');
+    const status = document.querySelector('#form-status');
+    button.disabled = true;
+    status.textContent = '상담 요청을 전송하고 있습니다.';
+    const data = Object.fromEntries(new FormData(form));
+    data._subject = '마곡 보타닉 게이트 관심고객 상담 신청';
+    data._template = 'table';
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/kts641@hanmail.net', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await r.json();
+      if (!r.ok || !(result.success === true || result.success === 'true')) throw Error();
+      status.textContent = '상담 요청이 전송되었습니다. 담당자의 연락을 기다려 주세요.';
+      form.reset();
+    } catch {
+      status.textContent = '전송을 확인하지 못했습니다. 010-4870-0646으로 문의해 주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+// Show consultation number on desktop; keep native calling on mobile
 const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
 if (phoneLinks.length) {
   const phoneDialog = document.createElement('dialog');
@@ -11,7 +142,7 @@ if (phoneLinks.length) {
   phoneDialog.querySelector('button').addEventListener('click', () => phoneDialog.close());
   phoneDialog.addEventListener('click', event => { if (event.target === phoneDialog) phoneDialog.close(); });
   phoneLinks.forEach(link => link.addEventListener('click', event => {
-    if (window.matchMedia('(min-width: 951px)').matches) {
+    if (window.matchMedia('(min-width: 961px)').matches) {
       event.preventDefault();
       phoneDialog.showModal();
     }
